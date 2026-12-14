@@ -1,0 +1,478 @@
+// Sarifa ordering system schema.
+// Money is stored as integer rupiah (Int). Timestamps are UTC; display uses Asia/Jakarta.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  STAFF
+  COURIER
+  OUTLET_ADMIN
+  SUPER_ADMIN
+}
+
+enum Channel {
+  WEB
+  APP
+}
+
+enum OrderType {
+  PICKUP
+  DELIVERY
+}
+
+enum OrderStatus {
+  AWAITING_PAYMENT
+  PLACED
+  ACCEPTED
+  PREPARING
+  READY_FOR_PICKUP
+  COURIER_ASSIGNED
+  OUT_FOR_DELIVERY
+  COMPLETED
+  CANCELLED
+  REJECTED
+  NOT_PICKED_UP
+  DELIVERY_FAILED
+}
+
+enum PaymentMethod {
+  ONLINE
+  PAY_AT_PLACE
+}
+
+/// QRIS_EWALLET and VA are the two online groups the customer can pick; they map to Midtrans enabled_payments.
+enum OnlineChannel {
+  QRIS_EWALLET
+  VA
+}
+
+enum PaymentStatus {
+  UNPAID
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+  REFUND_REQUIRED
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+enum VoucherType {
+  PERCENT
+  FIXED
+}
+
+enum RedemptionStatus {
+  APPLIED
+  RELEASED
+}
+
+model Outlet {
+  id                    String   @id @default(cuid())
+  name                  String
+  slug                  String   @unique
+  address               String
+  lat                   Float
+  lng                   Float
+  phone                 String?
+  /// Storefront photo shown on the home page (uploaded in /admin/pengaturan).
+  photoUrl              String?
+  isOpen                Boolean  @default(true)
+  isDeliveryOpen        Boolean  @default(true)
+  /// { mon: { open: "00:00", close: "24:00", closed: false }, ... }
+  operatingHours        Json
+  deliveryRadiusKm      Float    @default(15)
+  deliveryFeePerKm      Int      @default(0)
+  minOrderDelivery      Int      @default(0)
+  /// Subsidy is an app-only benefit; web orders never receive it.
+  deliverySubsidyMax    Int      @default(0)
+  /// { payAtPlace: { pickup: boolean, delivery: boolean }, online: { QRIS_EWALLET: boolean, VA: boolean } }
+  paymentSettings       Json
+  taxPercent            Float    @default(0)
+  serviceFee            Int      @default(0)
+  paymentTimeoutMinutes Int      @default(15)
+  vaTimeoutMinutes      Int      @default(60)
+  acceptTimeoutMinutes  Int      @default(3)
+  pickupExpiryMinutes   Int      @default(120)
+  slotIntervalMinutes   Int      @default(15)
+  prepMinutes           Int      @default(15)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  users       User[]
+  categories  Category[]
+  menuItems   MenuItem[]
+  orders      Order[]
+  vouchers    Voucher[]
+  settlements CashSettlement[]
+}
+
+model User {
+  id                 String    @id @default(cuid())
+  name               String
+  /// Normalized 62xxxxxxxxxx. Anonymized accounts keep a non-phone placeholder so the unique index holds.
+  phone              String?   @unique
+  email              String?   @unique
+  username           String?   @unique
+  passwordHash       String?
+  mustChangePassword Boolean   @default(false)
+  role               Role      @default(CUSTOMER)
+  outletId           String?
+  outlet             Outlet?   @relation(fields: [outletId], references: [id])
+  isActive           Boolean   @default(true)
+  marketingConsent   Boolean   @default(false)
+  termsAcceptedAt    DateTime?
+  deletedAt          DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  sessions      Session[]
+  addresses     Address[]
+  orders        Order[]             @relation("CustomerOrders")
+  courierOrders Order[]             @relation("CourierOrders")
+  cart          Cart?
+  redemptions   VoucherRedemption[]
+  orderEvents   OrderEvent[]
+  settlements   CashSettlement[]    @relation("CourierSettlements")
+  settledByMe   CashSettlement[]    @relation("SettledBy")
+  auditLogs     AuditLog[]
+}
+
+model OtpCode {
+  id          String    @id @default(cuid())
+  phone       String
+  codeHash    String
+  expiresAt   DateTime
+  attempts    Int       @default(0)
+  lockedUntil DateTime?
+  consumedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([phone, createdAt])
+}
+
+/// Proof that a guest verified their phone with OTP, used for guest checkout.
+model PhoneVerification {
+  id        String   @id @default(cuid())
+  phone     String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model RateLimit {
+  key         String
+  windowStart DateTime
+  count       Int      @default(0)
+
+  @@id([key, windowStart])
+}
+
+model Category {
+  id        String     @id @default(cuid())
+  outletId  String
+  outlet    Outlet     @relation(fields: [outletId], references: [id])
+  name      String
+  sortOrder Int        @default(0)
+  isActive  Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  items     MenuItem[]
+}
+
+model MenuItem {
+  id                 String        @id @default(cuid())
+  outletId           String
+  outlet             Outlet        @relation(fields: [outletId], references: [id])
+  categoryId         String
+  category           Category      @relation(fields: [categoryId], references: [id])
+  name               String
+  description        String        @default("")
+  imageUrl           String?
+  priceOutlet        Int
+  priceOnline        Int
+  isAvailable        Boolean       @default(true)
+  isActive           Boolean       @default(true)
+  sortOrder          Int           @default(0)
+  shippableByCourier Boolean       @default(false)
+  shelfLifeHours     Int?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  optionGroups       OptionGroup[]
+  orderItems         OrderItem[]
+
+  @@index([outletId, categoryId])
+}
+
+model OptionGroup {
+  id         String         @id @default(cuid())
+  menuItemId String
+  menuItem   MenuItem       @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  name       String
+  required   Boolean        @default(false)
+  minSelect  Int            @default(0)
+  maxSelect  Int            @default(1)
+  sortOrder  Int            @default(0)
+  choices    OptionChoice[]
+}
+
+model OptionChoice {
+  id          String      @id @default(cuid())
+  groupId     String
+  group       OptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  name        String
+  extraPrice  Int         @default(0)
+  isAvailable Boolean     @default(true)
+  sortOrder   Int         @default(0)
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String
+  lat       Float
+  lng       Float
+  detail    String
+  landmark  String?
+  createdAt DateTime @default(now())
+}
+
+model Cart {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Array of { itemId, choiceIds, qty, note }
+  items     Json
+  updatedAt DateTime @updatedAt
+}
+
+model Order {
+  id               String         @id @default(cuid())
+  code             String         @unique
+  trackingToken    String         @unique
+  idempotencyKey   String         @unique
+  outletId         String
+  outlet           Outlet         @relation(fields: [outletId], references: [id])
+  customerId       String?
+  customer         User?          @relation("CustomerOrders", fields: [customerId], references: [id])
+  guestName        String?
+  guestPhone       String?
+  /// Snapshot of who to contact for this order (guest or member).
+  contactName      String
+  contactPhone     String?
+  channel          Channel        @default(WEB)
+  type             OrderType
+  scheduledAt      DateTime?
+  addressLabel     String?
+  addressDetail    String?
+  addressLandmark  String?
+  addressLat       Float?
+  addressLng       Float?
+  distanceKm       Float?
+  status           OrderStatus
+  paymentMethod    PaymentMethod
+  onlineChannel    OnlineChannel?
+  paymentStatus    PaymentStatus  @default(UNPAID)
+  subtotal         Int
+  discount         Int            @default(0)
+  tax              Int            @default(0)
+  serviceFee       Int            @default(0)
+  deliveryFee      Int            @default(0)
+  deliverySubsidy  Int            @default(0)
+  total            Int
+  refundedAmount   Int            @default(0)
+  voucherId        String?
+  voucher          Voucher?       @relation(fields: [voucherId], references: [id])
+  voucherCode      String?
+  notes            String?
+  paymentDueAt     DateTime?
+  acceptDueAt      DateTime?
+  pickupDueAt      DateTime?
+  courierId        String?
+  courier          User?          @relation("CourierOrders", fields: [courierId], references: [id])
+  cashReceivedAt   DateTime?
+  paidAt           DateTime?
+  cancelReason     String?
+  failReason       String?
+  placedAt         DateTime?
+  acceptedAt       DateTime?
+  preparingAt      DateTime?
+  readyAt          DateTime?
+  assignedAt       DateTime?
+  outForDeliveryAt DateTime?
+  completedAt      DateTime?
+  cancelledAt      DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  items       OrderItem[]
+  events      OrderEvent[]
+  payments    Payment[]
+  redemptions VoucherRedemption[]
+
+  @@index([outletId, status])
+  @@index([customerId])
+  @@index([courierId, status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id         String    @id @default(cuid())
+  orderId    String
+  order      Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId String?
+  menuItem   MenuItem? @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+  name       String
+  basePrice  Int
+  /// [{ group, choice, extraPrice }]
+  options    Json
+  unitPrice  Int
+  qty        Int
+  lineTotal  Int
+  note       String?
+}
+
+model OrderEvent {
+  id         String       @id @default(cuid())
+  orderId    String
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  actorId    String?
+  actor      User?        @relation(fields: [actorId], references: [id])
+  note       String?
+  createdAt  DateTime     @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  orderId        String
+  order          Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider       String
+  providerRef    String?
+  method         String?
+  amount         Int
+  status         PaymentStatus
+  snapToken      String?
+  redirectUrl    String?
+  rawPayload     Json?
+  idempotencyKey String        @unique
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([orderId])
+}
+
+/// Processed gateway notifications, so a replayed webhook is applied once.
+model PaymentNotification {
+  id        String   @id @default(cuid())
+  provider  String
+  dedupeKey String   @unique
+  orderCode String
+  status    String
+  createdAt DateTime @default(now())
+}
+
+model Voucher {
+  id              String      @id @default(cuid())
+  code            String      @unique
+  outletId        String?
+  outlet          Outlet?     @relation(fields: [outletId], references: [id])
+  description     String      @default("")
+  appOnly         Boolean     @default(false)
+  type            VoucherType
+  value           Int
+  maxDiscount     Int?
+  minSubtotal     Int         @default(0)
+  startsAt        DateTime
+  endsAt          DateTime
+  totalQuota      Int?
+  perUserQuota    Int?
+  orderTypes      OrderType[]
+  categoryIds     String[]
+  itemIds         String[]
+  dailyBudget     Int?
+  monthlyBudget   Int?
+  /// Bayar di tempat can be excluded from a promo (fraud risk noted in the PRD).
+  allowPayAtPlace Boolean     @default(true)
+  isActive        Boolean     @default(true)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  redemptions VoucherRedemption[]
+  orders      Order[]
+}
+
+model VoucherRedemption {
+  id         String           @id @default(cuid())
+  voucherId  String
+  voucher    Voucher          @relation(fields: [voucherId], references: [id])
+  orderId    String
+  order      Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?            @relation(fields: [userId], references: [id])
+  phone      String
+  amount     Int
+  status     RedemptionStatus @default(APPLIED)
+  createdAt  DateTime         @default(now())
+  releasedAt DateTime?
+
+  @@index([voucherId, status, createdAt])
+  @@index([voucherId, phone])
+}
+
+model CashSettlement {
+  id             String   @id @default(cuid())
+  outletId       String
+  outlet         Outlet   @relation(fields: [outletId], references: [id])
+  courierId      String
+  courier        User     @relation("CourierSettlements", fields: [courierId], references: [id])
+  /// WIB calendar date, YYYY-MM-DD
+  date           String
+  expectedAmount Int
+  settledAmount  Int
+  settledAt      DateTime @default(now())
+  settledById    String
+  settledBy      User     @relation("SettledBy", fields: [settledById], references: [id])
+  note           String?
+
+  @@unique([courierId, date])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id])
+  action    String
+  entity    String
+  entityId  String?
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
