@@ -1,0 +1,11 @@
+.next
+.next-*
+node_modules
+src/generated
+coverage
+playwright-report
+test-results
+public
+prisma/migrations
+package-lock.json
+*.md

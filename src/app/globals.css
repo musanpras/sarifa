@@ -1,26 +1,171 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "leaflet/dist/leaflet.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Sarifa design tokens. See DESIGN.md for the reasoning.
+ * Paper (warm cream) background, ink text, one brand colour (cabai red),
+ * one accent (kunyit yellow) reserved for "open" and promo moments.
+ * Light theme only: the printed-menu paper look is the identity, and staff
+ * tablets are used in a lit kitchen.
+ */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-fraunces);
+  --font-heading: var(--font-fraunces);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-kunyit: var(--kunyit);
+  --color-kunyit-soft: var(--kunyit-soft);
+  --color-daun: var(--daun);
+  --color-daun-soft: var(--daun-soft);
+  --color-cabai-soft: var(--cabai-soft);
+  --color-paper-deep: var(--paper-deep);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --brand: #b23a1e;
+  --background: #fbf7f1;
+  --paper-deep: #f3ece1;
+  --foreground: #211a16;
+  --card: #ffffff;
+  --card-foreground: #211a16;
+  --popover: #ffffff;
+  --popover-foreground: #211a16;
+  --primary: var(--brand);
+  --primary-foreground: #ffffff;
+  --secondary: #f3ece1;
+  --secondary-foreground: #211a16;
+  --muted: #f3ece1;
+  --muted-foreground: #5f544b;
+  --accent: #f3ece1;
+  --accent-foreground: #211a16;
+  --destructive: #a1261a;
+  --border: #e6dccd;
+  --input: #d9ccba;
+  --ring: #b23a1e;
+  --radius: 0.625rem;
+  --kunyit: #e9a93a;
+  --kunyit-soft: #fbedd0;
+  --daun: #2b6a43;
+  --daun-soft: #e3f0e6;
+  --cabai-soft: #f8e6e0;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "ss01";
+  }
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"],
+  [role="tab"],
+  [role="switch"],
+  [role="radio"],
+  [role="checkbox"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Identity motif: the order ticket. A perforated tear line like a thermal receipt. */
+  .perforation {
+    position: relative;
+    height: 1px;
+    background-image: linear-gradient(to right, var(--input) 55%, transparent 0%);
+    background-size: 10px 1px;
+    background-repeat: repeat-x;
+  }
+  .perforation::before,
+  .perforation::after {
+    content: "";
+    position: absolute;
+    top: -9px;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: var(--background);
+  }
+  .perforation::before {
+    left: -9px;
+  }
+  .perforation::after {
+    right: -9px;
+  }
+  .ticket-code {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
