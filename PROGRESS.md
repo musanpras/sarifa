@@ -1,12 +1,12 @@
 # Progres Sarifa Web
 
-Terakhir diperbarui: 14 Desember 2026.
+Terakhir diperbarui: 21 Desember 2026.
 
 ## Ringkasan
 
-Fase 1 sampai 10 selesai dan terverifikasi di komputer lokal. Fase 0, 11 dan 12 menunggu akun dan data dari pemilik (lihat bagian **Yang perlu disiapkan pemilik**). Belum ada yang di-push ke GitHub atau di-deploy ke Vercel.
+Fase 1 sampai 10 selesai. Kode ada di GitHub [`musanpras/sarifa`](https://github.com/musanpras/sarifa) (branch `main`) dan CI pertama lulus. Fase 0 (sebagian), 11 dan 12 menunggu akun dan data dari pemilik (lihat bagian **Yang perlu disiapkan pemilik**). Belum di-deploy ke Vercel.
 
-## Hasil verifikasi terakhir (lokal)
+## Hasil verifikasi terakhir
 
 | Pemeriksaan | Hasil |
 | --- | --- |
@@ -17,7 +17,7 @@ Fase 1 sampai 10 selesai dan terverifikasi di komputer lokal. Fase 0, 11 dan 12 
 | Coverage modul `pricing` + `voucher` | statements 99%, branches 97.8%, functions 100%, lines 100% (batas 90%) |
 | `npm run build` | lulus |
 | `npm run test:e2e` (Playwright, profil Pixel 7 dan iPhone 13) | 14 test lulus |
-| CI GitHub Actions | sudah ditulis (`.github/workflows/ci.yml`), **belum pernah berjalan** karena repo belum di-push |
+| CI GitHub Actions (`.github/workflows/ci.yml`) | run pertama di `main` lulus semua langkah: lint, typecheck, format, test + coverage dengan Postgres, build, E2E Playwright (21 Des 2026) |
 
 ### Lighthouse mobile
 
@@ -33,8 +33,8 @@ SEO checkout rendah karena halaman itu sengaja `noindex`. Pengukuran pertama men
 
 ## Fase
 
-- [ ] **Fase 0, prasyarat.** Menunggu pemilik, lihat daftar di bawah.
-- [x] **Fase 1, inisialisasi.** Next.js 16, TypeScript, Tailwind 4, shadcn, Zod, Prisma 7, TanStack Query, Vitest, Playwright, Prettier, ESLint, struktur `src/modules/*`, `.env.example`, README, CI. Push ke GitHub menunggu repo.
+- [ ] **Fase 0, prasyarat.** GitHub sudah ada. Akun lain menunggu pemilik, lihat daftar di bawah.
+- [x] **Fase 1, inisialisasi.** Next.js 16, TypeScript, Tailwind 4, shadcn, Zod, Prisma 7, TanStack Query, Vitest, Playwright, Prettier, ESLint, struktur `src/modules/*`, `.env.example`, README, CI. Sudah di-push ke `musanpras/sarifa`.
 - [x] **Fase 2, database dan seed.** Skema lengkap dengan `outletId` di setiap data, migrasi `init` dan `outlet_photo`, seed idempoten (outlet 24 jam, ongkir Rp 0, 10 menu CONTOH, super admin, staf dan kurir contoh dengan password sementara yang dicetak sekali).
 - [x] **Fase 3, autentikasi dan peran.** OTP WhatsApp (hash, 5 menit, 5/jam, kunci 15 menit), login password staf (argon2), sesi cookie httpOnly, proxy proteksi route, guard di server untuk setiap route dan action, hapus akun dengan anonimisasi.
 - [x] **Fase 4, katalog dan keranjang.** Beranda, menu dengan kategori dan pencarian, bottom sheet varian, keranjang localStorage untuk tamu dan database untuk member, harga dan stok dihitung ulang server.
@@ -53,7 +53,7 @@ Catatan: semua pekerjaan dibuat dalam satu sesi lalu di-commit per fase di akhir
 
 Kode tidak mengarang kredensial apa pun. Mohon siapkan lalu kirimkan nilainya (atau isi sendiri di Vercel):
 
-1. **GitHub**: repo kosong (private) dan akses push.
+1. ~~**GitHub**~~: sudah, `musanpras/sarifa`. Repo saat ini **publik**; ubah ke private di Settings bila tidak ingin kode terbuka.
 2. **Vercel**: akun yang terhubung ke GitHub.
 3. **Neon**: project region Singapore; kirim `DATABASE_URL` (pooled) dan `DIRECT_URL` (direct).
 4. **Midtrans sandbox**: Server Key dan Client Key sandbox.
