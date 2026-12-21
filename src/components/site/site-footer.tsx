@@ -31,12 +31,6 @@ export function SiteFooter() {
             </li>
           ) : null}
         </ul>
-        <p className="mt-6 text-xs text-muted-foreground">
-          Staf Sarifa?{" "}
-          <Link href="/staf/masuk" className="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4">
-            Masuk ke panel
-          </Link>
-        </p>
       </div>
     </footer>
   );
