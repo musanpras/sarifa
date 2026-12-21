@@ -4,7 +4,7 @@ Terakhir diperbarui: 21 Desember 2026.
 
 ## Ringkasan
 
-Fase 1 sampai 10 selesai. Kode ada di GitHub [`musanpras/sarifa`](https://github.com/musanpras/sarifa) (branch `main`) dan CI pertama lulus. Fase 0 (sebagian), 11 dan 12 menunggu akun dan data dari pemilik (lihat bagian **Yang perlu disiapkan pemilik**). Belum di-deploy ke Vercel.
+Fase 1 sampai 10 selesai. Kode ada di GitHub [`musanpras/sarifa`](https://github.com/musanpras/sarifa) (branch `main`) dan CI pertama lulus. Sudah live di https://sarifa.vercel.app (Vercel, region sin1) dengan database Neon Singapore. Fase 0 (sebagian) dan 12 menunggu akun dan data dari pemilik (lihat bagian **Yang perlu disiapkan pemilik**).
 
 ## Hasil verifikasi terakhir
 
@@ -44,7 +44,7 @@ SEO checkout rendah karena halaman itu sengaja `noindex`. Pengukuran pertama men
 - [x] **Fase 8, dashboard admin.** Ringkasan dengan daftar persiapan rilis, pesanan (cari, filter, detail, batal, catat refund), menu (kategori, menu, varian, foto WebP ke Vercel Blob), voucher, setoran tunai, laporan harian dan ekspor CSV, pengaturan outlet, pengguna dan peran, audit log.
 - [x] **Fase 9, notifikasi, legal, SEO, PWA.** Notifikasi WhatsApp lewat `MessagingProvider` (gagal kirim tidak menggagalkan transaksi), halaman legal berlabel "DRAF, wajib ditinjau pemilik sebelum rilis", metadata, Open Graph image, sitemap, robots, schema.org `Restaurant`, manifest dan ikon PWA.
 - [x] **Fase 10, pengujian akhir.** Lihat tabel di atas. Cek keamanan: header keamanan, penolakan lintas peran, penolakan mutasi dari origin lain diuji di `e2e/access.spec.ts`; rate limit (dipakai di OTP, login, voucher, checkout) diuji di `src/lib/rate-limit.int.test.ts`, termasuk hit bersamaan.
-- [ ] **Fase 11, deploy ke Vercel.** Menunggu akun.
+- [x] **Fase 11, deploy ke Vercel.** 21 Des 2026. Project `musanpras-projects/sarifa` terhubung ke GitHub (push `main` = deploy production). Neon `sarifa-db` (sin1) via Vercel Marketplace, dipakai Production dan Preview. Dua migrasi teraplikasi saat build. Seed production sekali: outlet Sarifa Pelita (koordinat placeholder), 10 menu CONTOH, akun super admin pemilik, `staf.contoh`, `kurir.contoh`; password sementara hanya diberikan langsung ke pemilik. Smoke test: `/`, `/menu`, `/checkout`, `/staf/masuk` 200; `/api/health` db ok; `/admin` dialihkan ke login; header CSP, HSTS, X-Frame-Options aktif. Belum diuji: pembayaran Midtrans dan OTP WhatsApp (menunggu akun).
 - [ ] **Fase 12, publish.** Menunggu domain, persetujuan legal, akun Midtrans production.
 
 Catatan: semua pekerjaan dibuat dalam satu sesi lalu di-commit per fase di akhir sesi, bukan di setiap akhir fase.
@@ -54,10 +54,10 @@ Catatan: semua pekerjaan dibuat dalam satu sesi lalu di-commit per fase di akhir
 Kode tidak mengarang kredensial apa pun. Mohon siapkan lalu kirimkan nilainya (atau isi sendiri di Vercel):
 
 1. ~~**GitHub**~~: sudah, `musanpras/sarifa`. Repo saat ini **publik**; ubah ke private di Settings bila tidak ingin kode terbuka.
-2. **Vercel**: akun yang terhubung ke GitHub.
-3. **Neon**: project region Singapore; kirim `DATABASE_URL` (pooled) dan `DIRECT_URL` (direct).
+2. ~~**Vercel**~~: sudah. Paket Hobby hanya untuk non-komersial; naikkan ke Pro sebelum menerima pesanan sungguhan.
+3. ~~**Neon**~~: sudah, `sarifa-db` region Singapore. Production dan Preview memakai database yang sama, jadi deploy preview juga menjalankan migrasi ke database production. Pisahkan dengan branch Neon bila mulai ada perubahan skema di branch lain.
 4. **Midtrans sandbox**: Server Key dan Client Key sandbox.
-5. **Vercel Blob**: buat store di tab Storage (token otomatis tersedia di project).
+5. ~~**Vercel Blob**~~: sudah, store `sarifa-media`.
 6. **WhatsApp API** (boleh menyusul): selama belum ada, OTP hanya tercatat di log server, jadi pelanggan sungguhan **belum bisa login atau checkout** di production. Kode sudah mendukung Fonnte. PRD menyarankan penyedia resmi (BSP) seperti Qontak atau Wati; bila memilih itu, perlu satu kelas provider baru (sekitar 30 baris).
 7. **Data bagian 0 prompt** yang masih kosong:
    - `KOORDINAT_OUTLET`: titik asli outlet. Sekarang memakai titik perkiraan di Pekanbaru, dan admin melihat peringatan sampai diganti.
@@ -92,7 +92,7 @@ Kode tidak mengarang kredensial apa pun. Mohon siapkan lalu kirimkan nilainya (a
 
 ## Langkah berikut yang disarankan
 
-1. Siapkan akun di atas, lalu deploy dan jalankan smoke test production dengan Midtrans sandbox.
+1. Isi kunci Midtrans sandbox, lalu jalankan smoke test pembayaran di production.
 2. Aplikasi mobile Sarifa: voucher `appOnly`, subsidi ongkir, dan kanal `APP` sudah ada di data dan aturan harga.
 3. Poin dan tingkatan member.
 4. Pengiriman ekspedisi untuk menu kemasan (`shippableByCourier`, `shelfLifeHours` sudah tersedia).
