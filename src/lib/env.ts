@@ -14,6 +14,11 @@ const schema = z.object({
   CRON_SECRET: z.string().optional(),
   NEXT_PUBLIC_WHATSAPP_CS: z.string().optional().default(""),
   OWNER_WHATSAPP: z.string().optional().default(""),
+  /** "true" while NEXT_PUBLIC_WHATSAPP_CS is a stand-in number; the admin overview keeps warning until it is removed. */
+  WHATSAPP_CS_TEMPORARY: z
+    .string()
+    .optional()
+    .transform((v) => v === "true"),
   MIDTRANS_SERVER_KEY: z.string().optional().default(""),
   MIDTRANS_CLIENT_KEY: z.string().optional().default(""),
   MIDTRANS_IS_PRODUCTION: z

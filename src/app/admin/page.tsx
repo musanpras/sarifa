@@ -37,7 +37,13 @@ export default async function AdminHome() {
     },
     { done: isMidtransConfigured(), label: "Kunci Midtrans terpasang", hint: "Tanpa kunci, pembayaran online disembunyikan dan pelanggan hanya bisa bayar di tempat." },
     { done: e.MESSAGING_PROVIDER === "fonnte" && !!e.FONNTE_TOKEN, label: "Pengirim WhatsApp aktif", hint: "Saat ini OTP dan notifikasi hanya tercatat di log server." },
-    { done: !!e.NEXT_PUBLIC_WHATSAPP_CS && e.NEXT_PUBLIC_WHATSAPP_CS !== "6281234567890", label: "Nomor WhatsApp CS diisi", hint: "Tampil di footer dan halaman pesanan." },
+    {
+      done: !!e.NEXT_PUBLIC_WHATSAPP_CS && e.NEXT_PUBLIC_WHATSAPP_CS !== "6281234567890" && !e.WHATSAPP_CS_TEMPORARY,
+      label: e.WHATSAPP_CS_TEMPORARY ? "Ganti nomor WhatsApp CS sementara" : "Nomor WhatsApp CS diisi",
+      hint: e.WHATSAPP_CS_TEMPORARY
+        ? "Nomor CS sekarang masih nomor pribadi sementara. Ganti NEXT_PUBLIC_WHATSAPP_CS di Vercel ke nomor Sarifa, hapus WHATSAPP_CS_TEMPORARY, lalu redeploy."
+        : "Tampil di footer dan halaman pesanan.",
+    },
     { done: !!outlet.photoUrl, label: "Foto outlet diunggah", href: "/admin/pengaturan" },
     { done: sampleItems === 0, label: "Menu contoh diganti menu asli", hint: sampleItems ? `${sampleItems} menu masih bertanda (CONTOH).` : undefined, href: "/admin/menu" },
   ];

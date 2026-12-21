@@ -61,7 +61,7 @@ Kode tidak mengarang kredensial apa pun. Mohon siapkan lalu kirimkan nilainya (a
 6. **WhatsApp API** (boleh menyusul): selama belum ada, OTP hanya tercatat di log server, jadi pelanggan sungguhan **belum bisa login atau checkout** di production. Kode sudah mendukung Fonnte. PRD menyarankan penyedia resmi (BSP) seperti Qontak atau Wati; bila memilih itu, perlu satu kelas provider baru (sekitar 30 baris).
 7. **Data bagian 0 prompt** yang masih kosong:
    - `KOORDINAT_OUTLET`: titik asli outlet. Sekarang memakai titik perkiraan di Pekanbaru, dan admin melihat peringatan sampai diganti.
-   - `NO_WHATSAPP_CS`: sekarang kosong di `.env.example` (placeholder `6281234567890` hanya di `.env` lokal).
+   - `NO_WHATSAPP_CS`: **sementara** memakai nomor pribadi pemilik, diisi hanya di env Vercel (bukan di repo) dengan penanda `WHATSAPP_CS_TEMPORARY=true`. Dashboard admin terus memberi peringatan sampai nomor diganti ke nomor Sarifa dan penanda dihapus. Peringatan pemilik (refund, nominal tidak cocok) juga ke nomor ini selama `OWNER_WHATSAPP` kosong.
    - `EMAIL_ADMIN_AWAL`: email super admin pertama.
    - `DOMAIN`: bila ada.
    - `WARNA_BRAND`: sekarang merah cabai `#b23a1e` (bisa diganti lewat `NEXT_PUBLIC_BRAND_COLOR`).
