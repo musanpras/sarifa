@@ -80,7 +80,7 @@ Semua rahasia hanya di environment variable. Daftar lengkap dengan penjelasan ad
 ## Deploy ke Vercel
 
 1. Buat project di Vercel dari repo GitHub ini. Framework terdeteksi otomatis; `vercel.json` sudah mengatur region `sin1`, build command `npm run vercel-build` (generate, migrate deploy, build) dan cron harian.
-2. Buat database di Neon (region Singapore). Isi `DATABASE_URL` (pooled) dan `DIRECT_URL` (direct) di Vercel untuk Production dan Preview. Sebaiknya Preview memakai branch Neon terpisah.
+2. Buat database Neon (region Singapore). Cara termudah: Vercel > project > Storage > Create Database > Neon; integrasi itu mengisi `DATABASE_URL` dan `DATABASE_URL_UNPOOLED` otomatis, dan migrasi memakai yang unpooled. Bila membuat sendiri di Neon, isi `DATABASE_URL` (pooled) dan `DIRECT_URL` (direct). Sebaiknya Preview memakai branch Neon terpisah.
 3. Isi variabel lain dari tabel di atas. Buat Blob store di tab Storage Vercel; tokennya otomatis tersedia.
 4. Deploy. Migrasi berjalan saat build.
 5. Jalankan seed sekali dari komputer sendiri ke database produksi:
