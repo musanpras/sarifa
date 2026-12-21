@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { appUrl } from "@/lib/app-url";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { Providers } from "@/components/providers/providers";
 import { site } from "@/lib/site";
@@ -10,10 +11,10 @@ import "./globals.css";
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap", axes: ["opsz"] });
 
-const appUrl = process.env.APP_URL ?? "http://localhost:3000";
+const siteUrl = appUrl();
 
 export const metadata: Metadata = {
-  metadataBase: new URL(appUrl),
+  metadataBase: new URL(siteUrl),
   title: { default: `${site.name}: pesan makanan & minuman di Pekanbaru`, template: `%s | ${site.name}` },
   description: "Pesan menu Sarifa untuk diambil sendiri atau diantar dalam Kota Pekanbaru. Buka 24 jam.",
   applicationName: site.name,

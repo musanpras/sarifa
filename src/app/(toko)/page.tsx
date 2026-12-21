@@ -1,3 +1,4 @@
+import { appUrl } from "@/lib/app-url";
 import Image from "next/image";
 import Link from "next/link";
 import { Bike, MapPin, ShoppingBag } from "lucide-react";
@@ -36,8 +37,8 @@ export default async function HomePage() {
     priceRange: "Rp",
     address: { "@type": "PostalAddress", streetAddress: "Jl. Pelita, Komplek Wanagriya Blok H No. 4", addressLocality: "Pekanbaru", addressRegion: "Riau", addressCountry: "ID" },
     geo: { "@type": "GeoCoordinates", latitude: outlet.lat, longitude: outlet.lng },
-    url: process.env.APP_URL,
-    hasMenu: `${process.env.APP_URL ?? ""}/menu`,
+    url: appUrl(),
+    hasMenu: `${appUrl()}/menu`,
     acceptsReservations: false,
     openingHoursSpecification: allDay
       ? [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "00:00", closes: "23:59" }]

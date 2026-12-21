@@ -1,6 +1,7 @@
+import { appUrl } from "@/lib/app-url";
 import type { MetadataRoute } from "next";
 
-const base = process.env.APP_URL ?? "http://localhost:3000";
+const base = appUrl();
 
 /** Public pages only. Order, account and staff pages are private and stay out. */
 export default function sitemap(): MetadataRoute.Sitemap {

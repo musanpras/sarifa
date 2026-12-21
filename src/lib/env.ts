@@ -1,9 +1,14 @@
 import "server-only";
 import { z } from "zod";
+import { appUrl } from "./app-url";
 
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  APP_URL: z.string().url().default("http://localhost:3000"),
+  APP_URL: z
+    .string()
+    .optional()
+    .transform(() => appUrl())
+    .pipe(z.string().url()),
   DATABASE_URL: z.string().min(1),
   AUTH_SECRET: z.string().min(32, "AUTH_SECRET harus minimal 32 karakter"),
   CRON_SECRET: z.string().optional(),
